@@ -99,7 +99,7 @@ footer a:hover{border-color:var(--mute)}
 
   <div id="p-pub">
     <form id="f" autocomplete="off">
-      <input id="u" name="url" placeholder="example.com" inputmode="url" spellcheck="false" aria-label="Website URL or hostname" maxlength="300">
+      <input id="u" name="url" placeholder="example.com" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Website URL or hostname" maxlength="300">
       <button id="b" type="submit">Check</button>
     </form>
     <p class="hint">Try <a data-h="google.com">google.com</a>, <a data-h="cloudflare.com">cloudflare.com</a>, <a data-h="github.com">github.com</a></p>
@@ -109,7 +109,7 @@ footer a:hover{border-color:var(--mute)}
     <div class="steps">
       <p style="margin:0 0 10px">Our server cannot reach private networks. Give this prompt to your own coding agent (Claude Code, Cursor, and so on) on a machine that can.</p>
       <form id="ihf" autocomplete="off" style="margin-bottom:10px">
-        <input id="ih" placeholder="intranet.example.com:443" spellcheck="false" aria-label="Host for the agent prompt" maxlength="300">
+        <input id="ih" placeholder="intranet.example.com:443" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Host for the agent prompt" maxlength="300">
       </form>
       <pre id="prompt" style="white-space:pre-wrap"></pre>
       <div class="row"><span class="sub">Read-only. It asks the agent not to change anything.</span><button id="cp" type="button">Copy prompt</button></div>
@@ -173,7 +173,7 @@ footer a:hover{border-color:var(--mute)}
 
   // internal-site prompt
   function prompt(host){
-    host=(host||"").trim()||"HOST";
+    host=(host||"").trim().toLowerCase()||"HOST";
     if(!/:\d+$/.test(host)) host+=":443";
     return "Check the TLS setup of "+host+" for post-quantum readiness. Use OpenSSL 3.5+ (openssl s_client with -groups) or a short Go 1.25+ program using crypto/tls, which supports X25519MLKEM768. Only read and report; do not change any configuration.\n\n"+
 "Report:\n"+
@@ -184,8 +184,12 @@ footer a:hover{border-color:var(--mute)}
 "- Certificate: quantum-safe only if it uses ML-DSA or SLH-DSA signatures. Classical RSA or ECDSA is expected today, since public CAs do not issue post-quantum certificates yet. Keep this separate from key exchange.\n"+
 "- Chrome deadline: as of March 15, 2027, Chrome intends to stop trusting CA keys using ECDSA P-256 (source: blog.google/security/keeping-https-connections-safe-in-chrome). Flag any CA in the chain with an ECDSA P-256 key. If the chain uses a private or internal CA, say so, because the post covers certificates trusted by default in Chrome.";
   }
-  function setPrompt(){$("prompt").textContent=prompt($("ih").value)}
-  $("ih").addEventListener("input",setPrompt);
+  function lower(el){
+    var s=el.selectionStart,e=el.selectionEnd,v=el.value,n=v.toLowerCase();
+    if(v!==n){el.value=n;if(s!=null)el.setSelectionRange(s,e)}
+  }
+  function setPrompt(){$("prompt").textContent=prompt($("ih").value.toLowerCase())}
+  $("ih").addEventListener("input",function(){lower($("ih"));setPrompt()});
   $("ihf").addEventListener("submit",function(e){e.preventDefault()});
   setPrompt();
   $("cp").onclick=function(){
@@ -251,7 +255,7 @@ footer a:hover{border-color:var(--mute)}
   // public check
   var u=$("u"),b=$("b");
   function run(v){
-    v=(v||"").trim(); if(!v){u.focus();return}
+    v=(v||"").trim().toLowerCase(); u.value=v; if(!v){u.focus();return}
     tab(true); b.disabled=true;
     out.innerHTML='<div class="card"><span class="spin"></span>Connecting to '+esc(v)+'</div>';
     history.replaceState(null,"","?url="+encodeURIComponent(v));
@@ -261,9 +265,10 @@ footer a:hover{border-color:var(--mute)}
       .catch(function(){out.innerHTML='<div class="card err">Network error. Try again.</div>'})
       .finally(function(){b.disabled=false});
   }
+  u.addEventListener("input",function(){lower(u)});
   $("f").addEventListener("submit",function(e){e.preventDefault();run(u.value)});
-  document.querySelectorAll("[data-h]").forEach(function(a){a.onclick=function(){u.value=a.dataset.h;run(a.dataset.h)}});
-  var q=new URLSearchParams(location.search).get("url"); if(q){u.value=q;run(q)}
+  document.querySelectorAll("[data-h]").forEach(function(a){a.onclick=function(){run(a.dataset.h)}});
+  var q=new URLSearchParams(location.search).get("url"); if(q) run(q);
 })();
 </script>
 </body>
