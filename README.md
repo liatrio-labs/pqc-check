@@ -1,6 +1,6 @@
 # PQC Check
 
-Live at https://pqc-check.lab.liatr.io, private behind Liatrio Google sign-in.
+Live at https://pqc-check.lab.liatr.io.
 
 Check a public website's TLS for post-quantum readiness. The server opens a live connection, offers hybrid ML-KEM key exchange (X25519MLKEM768), and reads the certificate chain. Verdicts keep quantum-safe key exchange separate from quantum-safe certificates, and flag CA keys affected by Chrome's March 15, 2027 ECDSA P-256 distrust.
 
@@ -36,7 +36,7 @@ Then, with the Liatrio Lab MCP tools: call `deploy("pqc-check")`, PUT the tarbal
 - `app/main.go`: HTTP routes, headers, API
 - `app/target.go`: input validation and SSRF guard
 - `app/check.go`: TLS checker and output sanitizing
-- `app/limit.go`: rate limits, IAP JWT identity, result cache
+- `app/limit.go`: rate limits (signed-in identity when present, otherwise client IP), result cache
 - `app/*_test.go`: security tests
 - `app/index.html`, `app/static/app.js`, `app/static/app.css`: UI, embedded in the binary
 - `app/static/`: official Liatrio wordmarks and self-hosted DM Sans and Space Grotesk from liatrio.ai
