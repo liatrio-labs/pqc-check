@@ -15,6 +15,7 @@ main{max-width:720px;margin:0 auto;padding:48px 20px 40px}
 .eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
 h1,.host b,.clock b{font-family:"Space Grotesk","DM Sans",system-ui,sans-serif}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 10px;font-weight:600}
+.intro{font-size:16.5px;line-height:1.6;color:var(--ink);margin:0 0 12px;max-width:620px;padding-left:14px;border-left:2px solid var(--accent)}
 .lede{color:var(--mute);margin:0 0 24px;max-width:560px}
 .tabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
 .tabs button{background:transparent;color:var(--mute);padding:6px 12px;font-size:13px;font-weight:550;border-radius:7px}

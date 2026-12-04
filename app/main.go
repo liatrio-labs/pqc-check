@@ -26,6 +26,9 @@ var indexHTML []byte
 //go:embed favicon.svg
 var faviconSVG []byte
 
+//go:embed og.png
+var ogPNG []byte
+
 //go:embed static
 var staticFS embed.FS
 
@@ -163,6 +166,7 @@ func loadAssets() map[string]asset {
 	m := map[string]asset{
 		"/":            {indexHTML, "text/html; charset=utf-8", "no-cache"},
 		"/favicon.svg": {faviconSVG, "image/svg+xml", "public, max-age=86400"},
+		"/og.png":      {ogPNG, "image/png", "public, max-age=86400"},
 	}
 	_ = fs.WalkDir(staticFS, "static", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {

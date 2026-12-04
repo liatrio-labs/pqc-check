@@ -3,8 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PQC Check</title>
-<meta name="description" content="Check a website's TLS key exchange and certificate chain for post-quantum readiness.">
+<title>PQC Check: Is your site ready for post-quantum encryption?</title>
+<meta name="description" content="Post-quantum cryptography (PQC) protects traffic from future quantum attacks. Check any site&#39;s key exchange and certificate, and see how Chrome&#39;s 2027 change affects it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pqc-check.lab.liatr.io/">
+<meta property="og:site_name" content="Liatrio">
+<meta property="og:title" content="PQC Check: Is your site ready for post-quantum encryption?">
+<meta property="og:description" content="Post-quantum cryptography (PQC) protects traffic from future quantum attacks. Check any site&#39;s key exchange and certificate, and see how Chrome&#39;s 2027 change affects it.">
+<meta property="og:image" content="https://pqc-check.lab.liatr.io/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PQC Check by Liatrio: Is your site quantum-ready? Free check for post-quantum key exchange and certificates.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PQC Check: Is your site ready for post-quantum encryption?">
+<meta name="twitter:description" content="Post-quantum cryptography (PQC) protects traffic from future quantum attacks. Check any site&#39;s key exchange and certificate, and see how Chrome&#39;s 2027 change affects it.">
+<meta name="twitter:image" content="https://pqc-check.lab.liatr.io/og.png">
+<meta name="twitter:image:alt" content="PQC Check by Liatrio: Is your site quantum-ready? Free check for post-quantum key exchange and certificates.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/static/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,6 +33,7 @@
   </a>
   <div class="eyebrow"><i></i>Post-quantum readiness</div>
   <h1>Is this site ready for post-quantum TLS?</h1>
+  <p class="intro">Post-quantum cryptography (PQC) is the new generation of encryption, built so future quantum computers can't break it. Browsers are already switching: Chrome stops trusting certificates from some older CA keys on March 15, 2027. Enter a site to see where it stands.</p>
   <p class="lede">We open a live TLS connection, offer hybrid ML-KEM key exchange, and read the certificate chain.</p>
 
   <div class="tabs" role="tablist">
