@@ -83,6 +83,11 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
 footer a:hover{border-color:var(--mute)}
 .talk{display:inline-block;margin:0 0 14px;font:600 15px/1.4 "Space Grotesk","DM Sans",system-ui,sans-serif;color:var(--ink);border-bottom:2px solid var(--accent)}
 .talk:hover{border-bottom-color:var(--green)}
+.foot{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+footer a.gh{flex:none;display:inline-flex;padding:6px;margin:-6px;border:0;border-radius:8px;color:var(--mute);transition:color .15s}
+footer a.gh:hover,footer a.gh:focus-visible{color:var(--ink)}
+footer a.gh:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer a.gh svg{display:block}
 .lab{font-size:12px;opacity:.8}
 [hidden]{display:none!important}
 @media (max-width:520px){main{padding-top:36px}.v{grid-template-columns:1fr}.pill{grid-row:auto;justify-self:start}form button{padding:0 14px}.clock{gap:10px}.clock div{min-width:0;flex:1}.clock b{font-size:clamp(26px,8vw,36px)}}
