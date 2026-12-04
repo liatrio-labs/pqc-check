@@ -21,16 +21,6 @@ Some sandboxes route all egress through 198.18.0.0/15, which production blocks.
 For local use only, build with `-tags dev` to allow that range. Production
 images never include the tag.
 
-## Redeploy to the Lab
-
-Package only the app directory:
-
-```sh
-tar --exclude-vcs --exclude=.env -czf app.tar.gz -C app .
-```
-
-Then, with the Liatrio Lab MCP tools: call `deploy("pqc-check")`, PUT the tarball to the returned upload URL with `Content-Type: application/gzip`, call `deploy_finalize`, and poll `deploy_status` until it reports live.
-
 ## Source
 
 - `app/main.go`: HTTP routes, headers, API
@@ -46,3 +36,7 @@ Then, with the Liatrio Lab MCP tools: call `deploy("pqc-check")`, PUT the tarbal
 See [SECURITY.md](SECURITY.md) for the controls.
 
 Chrome date source: [Keeping HTTPS Connections Safe in Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Dec 3, 2026).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
