@@ -8,13 +8,18 @@ For hosts the server cannot reach, the Prompt for your agent tab offers a short 
 
 ## Local development
 
-Needs Go 1.25 or newer.
+Needs Go 1.25 or newer (the image builds with Go 1.27.4).
 
 ```sh
 cd app
+go test ./...                    # SSRF, header and XSS-sink tests
 go run .                         # listens on $PORT, or 8080
 go run . cli google.com github.com
 ```
+
+Some sandboxes route all egress through 198.18.0.0/15, which production blocks.
+For local use only, build with `-tags dev` to allow that range. Production
+images never include the tag.
 
 ## Redeploy to the Lab
 
@@ -28,10 +33,16 @@ Then, with the Liatrio Lab MCP tools: call `deploy("pqc-check")`, PUT the tarbal
 
 ## Source
 
-- `app/main.go`: HTTP server and TLS checker
-- `app/index.html`: UI, embedded in the binary
-- `app/Dockerfile`: Go 1.25 build into a distroless image
-- `app/favicon.svg`, `app/go.mod`
+- `app/main.go`: HTTP routes, headers, API
+- `app/target.go`: input validation and SSRF guard
+- `app/check.go`: TLS checker and output sanitizing
+- `app/limit.go`: rate limits, IAP JWT identity, result cache
+- `app/*_test.go`: security tests
+- `app/index.html`, `app/static/app.js`, `app/static/app.css`: UI, embedded in the binary
 - `app/static/`: official Liatrio wordmarks and self-hosted DM Sans and Space Grotesk from liatrio.ai
+- `app/Dockerfile`: pinned Go build, vet and tests, distroless nonroot image
+- `xss.mjs`: browser test for XSS and prompt-host validation (needs Chrome and puppeteer-core)
+
+See [SECURITY.md](SECURITY.md) for the controls.
 
 Chrome date source: [Keeping HTTPS Connections Safe in Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Dec 3, 2026).

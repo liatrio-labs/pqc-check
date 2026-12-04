@@ -8,96 +8,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/static/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(/static/fonts/dm-sans-latin.woff2) format("woff2")}
-@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(/static/fonts/space-grotesk-latin.woff2) format("woff2")}
-:root{--bg:#fafafa;--ink:#24292e;--mute:#525960;--line:#dde0e3;--card:#fff;--ok:#1f8f3a;--okbg:#e9f6ec;--warn:#a15c00;--warnbg:#fbf1e2;--bad:#b42318;--badbg:#fbeceb;--info:#3b4a63;--infobg:#eef1f6;--accent:#89df00;--green:#24ae1d;--code:#e9ebec;--btn:#1a1f23}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1f23;--ink:#fafafa;--mute:#acb2b9;--line:#343d46;--card:#23292f;--ok:#6fd38a;--okbg:#14261a;--warn:#f0b35a;--warnbg:#2a2113;--bad:#f2837a;--badbg:#2c1615;--info:#a9b8d3;--infobg:#171c25;--code:#31383f;--btn:#1a1f23}}
-*{box-sizing:border-box}
-html{color-scheme:light dark}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:720px;margin:0 auto;padding:48px 20px 40px}
-.wordmark{display:inline-block;margin:0 0 28px}
-.wordmark img{height:28px;width:auto}
-.wordmark .logo-light{display:block}
-.wordmark .logo-dark{display:none}
-@media (prefers-color-scheme:dark){.wordmark .logo-light{display:none}.wordmark .logo-dark{display:block}}
-.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:8px}
-.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
-h1,.host b,.clock b{font-family:"Space Grotesk","DM Sans",system-ui,sans-serif}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 10px;font-weight:600}
-.lede{color:var(--mute);margin:0 0 24px;max-width:560px}
-.tabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
-.tabs button{background:transparent;color:var(--mute);padding:6px 12px;font-size:13px;font-weight:550;border-radius:7px}
-.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-form{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
-input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:12px;outline:none}
-button{border:0;border-radius:10px;background:var(--accent);color:var(--btn);font:inherit;font-weight:600;padding:0 20px;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-form:focus-within{border-color:var(--mute)}
-.hint{font-size:13px;color:var(--mute);margin:10px 4px 0}
-.hint a,.link{color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.steps{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:14px}
-code,pre{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-pre{background:var(--code);border-radius:8px;padding:10px 12px;margin:6px 0 0;overflow-x:auto;white-space:pre}
-code{background:var(--code);padding:1px 5px;border-radius:5px}
-.sub{color:var(--mute);font-size:12.5px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
-.row button{padding:9px 16px}
-#out{margin-top:24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.err{color:var(--bad)}
-.host{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.host b{font-size:20px;letter-spacing:-.01em;word-break:break-all}
-.host span{font-size:12px;color:var(--mute)}
-.v{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
-.pill{grid-row:span 2;align-self:start;font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.info{background:var(--infobg);color:var(--info)}
-.v h3{margin:0;font-size:15px;font-weight:620}
-.v p{margin:0;color:var(--mute);font-size:14px}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 18px;margin:6px 0 0;padding-top:16px;border-top:1px solid var(--line)}
-dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-dd{margin:2px 0 0;font-size:14px;font-variant-numeric:tabular-nums;word-break:break-word}
-details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-summary{cursor:pointer;font-size:13px;color:var(--mute)}
-.chain{margin:10px 0 0;padding:0;list-style:none}
-.chain li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px}
-.chain li:last-child{border-bottom:0}
-.chain b{font-weight:600}
-.chain small{color:var(--mute);display:block}
-.flag{color:var(--warn);font-weight:600}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:8px}
-@keyframes s{to{transform:rotate(360deg)}}
-#hist{margin-top:22px;font-size:13px}
-#hist .row{margin:0 0 6px}
-#hist ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-#hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
-#hist li:hover b{text-decoration:underline;text-underline-offset:3px}
-#hist li b{font-weight:550;word-break:break-all}
-#hist li span{color:var(--mute);white-space:nowrap}
-.dots{display:inline-flex;gap:4px;margin-right:8px;vertical-align:1px}
-.dots i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.dots .ok,.dots .bad,.dots .warn,.dots .info{background:currentColor}
-.ghost{background:transparent;color:var(--mute);padding:2px 6px;font-weight:500;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
-section.cd{margin-top:44px;padding:26px 22px;border-radius:16px;border:1px solid var(--line)}
-.cd .eyebrow{margin-bottom:14px}
-.clock{display:flex;gap:18px;flex-wrap:wrap}
-.clock div{min-width:64px}
-.clock b{display:block;font-size:clamp(30px,6vw,44px);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
-.clock span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-blockquote{margin:18px 0 8px;padding-left:14px;border-left:2px solid var(--accent);font-size:14px}
-.src{font-size:12px;color:var(--mute)}
-.src a,footer a{color:inherit}
-footer{margin-top:40px;font-size:13px;color:var(--mute)}
-footer ul{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}
-footer a{text-decoration:none;border-bottom:1px solid var(--line)}
-footer a:hover{border-color:var(--mute)}
-.talk{display:inline-block;margin:0 0 14px;font:600 15px/1.4 "Space Grotesk","DM Sans",system-ui,sans-serif;color:var(--ink);border-bottom:2px solid var(--accent)}
-.talk:hover{border-bottom-color:var(--green)}
-.lab{font-size:12px;opacity:.8}
-[hidden]{display:none!important}
-@media (max-width:520px){main{padding-top:36px}.v{grid-template-columns:1fr}.pill{grid-row:auto;justify-self:start}form button{padding:0 14px}.clock{gap:10px}.clock div{min-width:0;flex:1}.clock b{font-size:clamp(26px,8vw,36px)}}
-</style>
+<link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <main>
@@ -124,11 +35,12 @@ footer a:hover{border-color:var(--mute)}
 
   <div id="p-int" hidden>
     <div class="steps">
-      <p style="margin:0 0 10px">Our server cannot reach private networks. Give this prompt to your own coding agent (Claude Code, Cursor, and so on) on a machine that can.</p>
-      <form id="ihf" autocomplete="off" style="margin-bottom:10px">
+      <p class="intro">Our server cannot reach private networks. Give this prompt to your own coding agent (Claude Code, Cursor, and so on) on a machine that can.</p>
+      <form id="ihf" autocomplete="off">
         <input id="ih" placeholder="intranet.example.com:443" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Host for the agent prompt" maxlength="300">
       </form>
-      <pre id="prompt" style="white-space:pre-wrap"></pre>
+      <pre id="prompt"></pre>
+      <p id="ihe" class="cp-hint" hidden></p>
       <div class="row"><span class="sub">Read-only. It asks the agent not to change anything.</span><button id="cp" type="button">Copy prompt</button></div>
     </div>
   </div>
@@ -165,129 +77,6 @@ footer a:hover{border-color:var(--mute)}
     <div class="lab">A Liatrio Lab experiment. Public results reflect one connection from our server at the time of the check.</div>
   </footer>
 </main>
-<script>
-(function(){
-  var $=function(id){return document.getElementById(id)};
-
-  // countdown
-  var T=Date.UTC(2027,2,15,0,0,0);
-  function pad(n){return n<10?"0"+n:""+n}
-  function tick(){
-    var s=Math.floor(Math.max(0,T-Date.now())/1000);
-    $("d").textContent=Math.floor(s/86400);
-    $("h").textContent=pad(Math.floor(s%86400/3600));
-    $("m").textContent=pad(Math.floor(s%3600/60));
-    $("s").textContent=pad(s%60);
-  }
-  tick(); setInterval(tick,1000);
-
-  // tabs
-  function tab(pub){
-    $("t-pub").setAttribute("aria-selected",pub);$("t-int").setAttribute("aria-selected",!pub);
-    $("p-pub").hidden=!pub;$("p-int").hidden=pub;
-  }
-  $("t-pub").onclick=function(){tab(true)};
-  $("t-int").onclick=function(){tab(false)};
-
-  // internal-site prompt
-  function prompt(host){
-    host=(host||"").trim().toLowerCase()||"HOST";
-    if(!/:\d+$/.test(host)) host+=":443";
-    return "Check the TLS setup of "+host+" for post-quantum readiness. Use OpenSSL 3.5+ (openssl s_client with -groups) or a short Go 1.25+ program using crypto/tls, which supports X25519MLKEM768. Only read and report; do not change any configuration.\n\n"+
-"Report:\n"+
-"1. Negotiated TLS version and key exchange group. Test whether the server accepts X25519MLKEM768 when it is the only group offered, and whether it picks it when classical groups (X25519, P-256) are offered too.\n"+
-"2. For the leaf and each CA in the chain, including the root it chains to: public key algorithm and size (for example RSA-2048, ECDSA P-256, ML-DSA-65), signature algorithm, and expiry date.\n\n"+
-"Then give a verdict in three separate parts:\n"+
-"- Key exchange: quantum-safe only if hybrid X25519MLKEM768 is negotiated. If not, say what to enable (TLS 1.3 plus X25519MLKEM768).\n"+
-"- Certificate: quantum-safe only if it uses ML-DSA or SLH-DSA signatures. Classical RSA or ECDSA is expected today, since public CAs do not issue post-quantum certificates yet. Keep this separate from key exchange.\n"+
-"- Chrome deadline: as of March 15, 2027, Chrome intends to stop trusting CA keys using ECDSA P-256 (source: blog.google/security/keeping-https-connections-safe-in-chrome). Flag any CA in the chain with an ECDSA P-256 key. If the chain uses a private or internal CA, say so, because the post covers certificates trusted by default in Chrome.";
-  }
-  function lower(el){
-    var s=el.selectionStart,e=el.selectionEnd,v=el.value,n=v.toLowerCase();
-    if(v!==n){el.value=n;if(s!=null)el.setSelectionRange(s,e)}
-  }
-  function setPrompt(){$("prompt").textContent=prompt($("ih").value.toLowerCase())}
-  $("ih").addEventListener("input",function(){lower($("ih"));setPrompt()});
-  $("ihf").addEventListener("submit",function(e){e.preventDefault()});
-  setPrompt();
-  $("cp").onclick=function(){
-    var t=$("prompt").textContent,btn=$("cp");
-    function done(){btn.textContent="Copied";setTimeout(function(){btn.textContent="Copy prompt"},1600)}
-    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback)}else fallback();
-    function fallback(){var r=document.createRange();r.selectNodeContents($("prompt"));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");done()}catch(e){}}
-  };
-
-  // rendering
-  var out=$("out");
-  function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
-  function row(cls,label,title,body){return '<div class="v"><span class="pill '+cls+'">'+esc(label)+'</span><h3>'+esc(title)+'</h3><p>'+body+'</p></div>'}
-  function verdicts(r){
-    return {kx:r.groupIsPQ?"ok":(r.pqSupported?"warn":"bad"),cert:r.certPQ?"ok":"info",chrome:r.caP256?"bad":"ok"};
-  }
-  function render(r){
-    var v=verdicts(r),leaf=r.chain[0]||{};
-    var h='<div class="card"><div class="host"><b>'+esc(r.host)+(r.port!==443?':'+esc(r.port):'')+'</b><span>Checked '+esc(new Date(r.checkedAt).toLocaleString())+'</span></div>';
-    if(v.kx==="ok") h+=row("ok","PQ ready","Key exchange is quantum-safe","Negotiated hybrid "+esc(r.group)+". Traffic recorded today stays protected against future quantum decryption.");
-    else if(v.kx==="warn") h+=row("warn","Partial","Hybrid key exchange supported, not preferred",esc(r.pqDetail)+" Clients that offer both may still land on classical.");
-    else h+=row("bad","Not PQ","Key exchange is classical only","Negotiated "+esc(r.group)+" over "+esc(r.tlsVersion)+". "+esc(r.pqDetail)+" Recorded traffic could be decrypted later. Enable X25519MLKEM768 on TLS 1.3.");
-    if(r.certPQ) h+=row("ok","PQ cert","Certificate uses post-quantum signatures","Leaf key "+esc(leaf.keyAlg)+", signed with "+esc(leaf.sigAlg)+".");
-    else h+=row("info","Classical","Certificate is still classical","Leaf key "+esc(leaf.keyAlg)+", signed with "+esc(leaf.sigAlg)+". Expected today: public CAs do not issue post-quantum certificates yet. Certificates protect authentication, which is only at risk once a capable quantum computer exists. Chrome plans post-quantum authentication through Merkle Tree Certificates.");
-    if(r.caP256) h+=row("bad","Action needed","Affected by Chrome's March 15, 2027 change","A CA in this chain uses an ECDSA P-256 key. Get a replacement certificate from a CA that does not, before the deadline.");
-    else h+=row("ok","Not affected","Clear of Chrome's March 15, 2027 change","No CA in this chain uses an ECDSA P-256 key."+(r.leafP256?" The site's own key is P-256. That is not covered by the change, though Google encourages moving off it.":""));
-    if(!r.trusted) h+=row("warn","Untrusted","Certificate did not validate",esc(r.trustError||"Validation failed")+". The chain shown is what the server sent.");
-    h+='<dl>'+
-      '<div><dt>TLS</dt><dd>'+esc(r.tlsVersion)+'</dd></div>'+
-      '<div><dt>Key exchange</dt><dd>'+esc(r.group)+'</dd></div>'+
-      '<div><dt>Cipher</dt><dd>'+esc(r.cipher)+'</dd></div>'+
-      '<div><dt>Leaf key</dt><dd>'+esc(leaf.keyAlg)+'</dd></div>'+
-      '<div><dt>Signature</dt><dd>'+esc(leaf.sigAlg)+'</dd></div>'+
-      '<div><dt>Expires</dt><dd>'+esc(leaf.notAfter)+' <span class="sub">('+esc(leaf.daysLeft)+'d)</span></dd></div>'+
-      '</dl><details><summary>Certificate chain ('+r.chain.length+')</summary><ul class="chain">';
-    r.chain.forEach(function(c){
-      h+='<li><b>'+esc(c.role)+'</b> &middot; '+esc(c.subject)+'<small>Key '+(c.p256&&c.role!=="Leaf"?'<span class="flag">'+esc(c.keyAlg)+'</span>':esc(c.keyAlg))+
-        ' &middot; Sig '+esc(c.sigAlg)+' &middot; Expires '+esc(c.notAfter)+(c.sent?'':' &middot; from root store')+'</small></li>';
-    });
-    out.innerHTML=h+'</ul></details></div>';
-  }
-
-  // history (public checks only, this browser only)
-  var KEY="pqc-check-history";
-  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
-  function save(r){
-    var list=load().filter(function(x){return !(x.host===r.host&&x.port===r.port)});
-    list.unshift(r);
-    try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,12)))}catch(e){}
-    drawHist();
-  }
-  function drawHist(){
-    var list=load();$("hist").hidden=!list.length;
-    $("hl").innerHTML=list.map(function(r,i){
-      var v=verdicts(r);
-      return '<li data-i="'+i+'"><b><span class="dots"><i class="'+v.kx+'"></i><i class="'+v.chrome+'"></i></span>'+esc(r.host)+(r.port!==443?':'+esc(r.port):'')+'</b><span>'+esc(new Date(r.checkedAt).toLocaleDateString())+'</span></li>';
-    }).join("");
-  }
-  $("hl").onclick=function(e){var li=e.target.closest("li");if(li){var r=load()[+li.dataset.i];if(r){render(r);out.scrollIntoView({behavior:"smooth",block:"start"})}}};
-  $("hc").onclick=function(){try{localStorage.removeItem(KEY)}catch(e){};drawHist()};
-  drawHist();
-
-  // public check
-  var u=$("u"),b=$("b");
-  function run(v){
-    v=(v||"").trim().toLowerCase(); u.value=v; if(!v){u.focus();return}
-    tab(true); b.disabled=true;
-    out.innerHTML='<div class="card"><span class="spin"></span>Connecting to '+esc(v)+'</div>';
-    history.replaceState(null,"","?url="+encodeURIComponent(v));
-    fetch("/api/check?url="+encodeURIComponent(v),{headers:{Accept:"application/json"}})
-      .then(function(res){return res.json().catch(function(){return {error:"Unexpected response ("+res.status+")"}})})
-      .then(function(r){if(r.error){out.innerHTML='<div class="card err">'+esc(r.error)+'</div>'}else{render(r);save(r)}})
-      .catch(function(){out.innerHTML='<div class="card err">Network error. Try again.</div>'})
-      .finally(function(){b.disabled=false});
-  }
-  u.addEventListener("input",function(){lower(u)});
-  $("f").addEventListener("submit",function(e){e.preventDefault();run(u.value)});
-  document.querySelectorAll("[data-h]").forEach(function(a){a.onclick=function(){run(a.dataset.h)}});
-  var q=new URLSearchParams(location.search).get("url"); if(q) run(q);
-})();
-</script>
+<script src="/static/app.js" defer></script>
 </body>
 </html>
