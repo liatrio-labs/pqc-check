@@ -32,5 +32,6 @@ Then, with the Liatrio Lab MCP tools: call `deploy("pqc-check")`, PUT the tarbal
 - `app/index.html`: UI, embedded in the binary
 - `app/Dockerfile`: Go 1.25 build into a distroless image
 - `app/favicon.svg`, `app/go.mod`
+- `app/static/`: official Liatrio wordmarks and self-hosted DM Sans and Space Grotesk from liatrio.ai
 
 Chrome date source: [Keeping HTTPS Connections Safe in Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Dec 3, 2026).
