@@ -94,7 +94,7 @@ footer a:hover{border-color:var(--mute)}
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="t-pub" aria-selected="true">Public site</button>
-    <button type="button" role="tab" id="t-int" aria-selected="false">Internal site</button>
+    <button type="button" role="tab" id="t-int" aria-selected="false">Prompt for your agent</button>
   </div>
 
   <div id="p-pub">
@@ -109,7 +109,7 @@ footer a:hover{border-color:var(--mute)}
     <div class="steps">
       <p style="margin:0 0 10px">Our server cannot reach private networks. Give this prompt to your own coding agent (Claude Code, Cursor, and so on) on a machine that can.</p>
       <form id="ihf" autocomplete="off" style="margin-bottom:10px">
-        <input id="ih" placeholder="intranet.example.com:443" spellcheck="false" aria-label="Internal host" maxlength="300">
+        <input id="ih" placeholder="intranet.example.com:443" spellcheck="false" aria-label="Host for the agent prompt" maxlength="300">
       </form>
       <pre id="prompt" style="white-space:pre-wrap"></pre>
       <div class="row"><span class="sub">Read-only. It asks the agent not to change anything.</span><button id="cp" type="button">Copy prompt</button></div>

@@ -4,7 +4,7 @@ Live at https://pqc-check.lab.liatr.io, private behind Liatrio Google sign-in.
 
 Check a public website's TLS for post-quantum readiness. The server opens a live connection, offers hybrid ML-KEM key exchange (X25519MLKEM768), and reads the certificate chain. Verdicts keep quantum-safe key exchange separate from quantum-safe certificates, and flag CA keys affected by Chrome's March 15, 2027 ECDSA P-256 distrust.
 
-For internal or private hosts the server cannot reach, the site offers a short prompt you can copy to your own coding agent.
+For hosts the server cannot reach, the Prompt for your agent tab offers a short prompt you can copy to your own coding agent.
 
 ## Local development
 
