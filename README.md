@@ -1,6 +1,8 @@
 # PQC Check
 
-Live at https://pqc-check.lab.liatr.io.
+Live at https://pqc-check.lab.liatr.io. The same server can also run on
+Grok Build: `app/vercel.json` selects the Go framework preset, and `main.go`
+already listens on `$PORT`. That file is not used by the Lab image.
 
 Check a public website's TLS for post-quantum readiness. The server opens a live connection, offers hybrid ML-KEM key exchange (X25519MLKEM768), and reads the certificate chain. Verdicts keep quantum-safe key exchange separate from quantum-safe certificates, and flag CA keys affected by Chrome's March 15, 2027 ECDSA P-256 distrust.
 

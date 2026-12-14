@@ -219,8 +219,22 @@ func TestHTTPSurface(t *testing.T) {
 	if w := do("GET", "/api/check?url=google.com", map[string]string{"Sec-Fetch-Site": "cross-site"}); w.Code != 403 {
 		t.Errorf("cross-site: %d", w.Code)
 	}
+	if w := do("GET", "/api/check?url=google.com", map[string]string{"Sec-Fetch-Site": "same-site"}); w.Code != 403 {
+		t.Errorf("same-site: %d", w.Code)
+	}
 	if w := do("GET", "/api/check?url=google.com", map[string]string{"Origin": "https://evil.example"}); w.Code != 403 {
 		t.Errorf("foreign Origin: %d", w.Code)
+	}
+	// Grok Build rewrites Host to the platform address, so a same-origin
+	// fetch's Origin does not match r.Host. That must not be a 403.
+	// 169.254.169.254 is rejected by the SSRF guard (400) before any dial.
+	for _, site := range []string{"same-origin", "none"} {
+		if w := do("GET", "/api/check?url=169.254.169.254", map[string]string{
+			"Sec-Fetch-Site": site,
+			"Origin":         "https://pqc-check.example",
+		}); w.Code != 400 {
+			t.Errorf("Sec-Fetch-Site %s with Host mismatch: %d, want 400", site, w.Code)
+		}
 	}
 	if w := do("GET", "/api/check?url="+strings.Repeat("a", 2000), nil); w.Code != 414 {
 		t.Errorf("long query: %d", w.Code)
