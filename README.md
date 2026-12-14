@@ -1,6 +1,8 @@
 # PQC Check
 
-Live at https://pqc-check.lab.liatr.io.
+Live at https://pqc-check.lab.liatr.io. The same server can also run on
+Grok Build: `app/vercel.json` selects the Go framework preset, and `main.go`
+already listens on `$PORT`. That file is not used by the Lab image.
 
 Check a public website's TLS for post-quantum readiness. The server opens a live connection, offers hybrid ML-KEM key exchange (X25519MLKEM768), and reads the certificate chain. Verdicts keep quantum-safe key exchange separate from the certificate chain. The chain is checked against the December 30, 2026 government guidance: DSA, and curves under 384 bits such as P-256 and Ed25519, with the December 31, 2027 cutoff, plus the later RSA and P-384 dates. Chrome's March 15, 2027 ECDSA P-256 CA rule is a separate verdict. A CNSA 2.0 note is shown and does not change that verdict.
 
