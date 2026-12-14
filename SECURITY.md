@@ -73,9 +73,13 @@ feature rather than a public issue.
 ### API surface
 - `GET /api/check?url=` only (405 with `Allow: GET` otherwise), query under
   1 KiB, one `url` parameter, JSON responses with `no-store`.
-- No CORS headers. Requests marked cross-site or same-site by `Sec-Fetch-Site`,
-  or with a foreign `Origin`, get 403. There are no cookies, sessions or
-  state-changing endpoints, so CSRF has nothing to forge.
+- No CORS headers. `Sec-Fetch-Site` of `cross-site` or `same-site` gets 403.
+  `same-origin` and `none` are allowed without comparing `Origin` to `Host`:
+  browsers set that header and a page cannot spoof it, and on Grok Build
+  `Host` is the platform address rather than the public app host. When
+  `Sec-Fetch-Site` is absent, a present `Origin` whose host does not match
+  `Host` still gets 403. There are no cookies, sessions or state-changing
+  endpoints, so CSRF has nothing to forge.
 - Static files come from an explicit embedded allowlist with no directory
   listing. Headers are capped at 16 KiB with read, write and idle timeouts.
 

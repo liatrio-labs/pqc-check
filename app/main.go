@@ -52,10 +52,19 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 // read-only and has no cookies or state, so CSRF has nothing to forge, but
 // refusing cross-site calls stops other pages from using visitors' browsers
 // as a scanner.
+//
+// Browsers set Sec-Fetch-Site and a document cannot spoof it. same-origin
+// (this app's own fetch) and none (a user-typed navigation) are allowed
+// without comparing Origin to Host. Grok Build sets Host to the platform
+// address, not the public app host, so that comparison would refuse the
+// app's own pages. When Sec-Fetch-Site is absent, a foreign Origin is still
+// refused.
 func crossSite(r *http.Request) bool {
 	switch r.Header.Get("Sec-Fetch-Site") {
 	case "cross-site", "same-site":
 		return true
+	case "same-origin", "none":
+		return false
 	}
 	if o := r.Header.Get("Origin"); o != "" {
 		u, err := url.Parse(o)
