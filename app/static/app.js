@@ -73,7 +73,7 @@
       "2. For the leaf and each CA in the chain, including the root it chains to: public key algorithm and size (for example RSA-2048, ECDSA P-256, ML-DSA-65), signature algorithm, and expiry date.\n\n" +
       "Then give a verdict in three separate parts:\n" +
       "- Key exchange: quantum-safe only if hybrid X25519MLKEM768 is negotiated. Name the negotiated group. P-256 and P-224 are deprecated now and disallowed after December 31, 2027, except inside an approved ML-KEM hybrid. X25519 is classical and is not the interim fallback. P-384 and P-521 stay acceptable through December 31, 2028 as an interim fallback only. If the group is not hybrid ML-KEM, say what to enable (TLS 1.3 plus X25519MLKEM768).\n" +
-      "- Certificate: quantum-safe only if the leaf and the chain use ML-DSA or SLH-DSA. Assess every certificate in the chain, not only the leaf. Flag DSA, and say it should be mitigated immediately. Flag P-224, P-256 and Ed25519 anywhere in the chain. Those curves are deprecated now and disallowed after December 31, 2027 except for legacy use. Warn when such a certificate stays valid past December 31, 2027. RSA of 2048 bits or more, and P-384 or P-521, stay acceptable through December 31, 2028 and are deprecated after that. Keep this separate from key exchange.\n" +
+      "- Certificate: quantum-safe only if the leaf and the chain use ML-DSA or SLH-DSA. Assess every certificate in the chain, not only the leaf. Name each certificate the same way in the chain list and in every finding: number, then Leaf, Intermediate 1, Intermediate 2, or Root, then the subject common name, or the organization if there is no common name, or the full subject. Example: 1. Leaf: example.com. When several certificates share the same algorithm status, write one finding that lists them. Write a separate named finding only when one certificate has an extra condition, such as staying valid past December 31, 2027 or December 31, 2028. Put higher-severity findings first. Flag DSA, and say it should be mitigated immediately. Flag P-224, P-256 and Ed25519 anywhere in the chain. Those curves are deprecated now and disallowed after December 31, 2027 except for legacy use. Warn when such a certificate stays valid past December 31, 2027. RSA of 2048 bits or more, and P-384 or P-521, stay acceptable through December 31, 2028 and are deprecated after that. Keep this separate from key exchange.\n" +
       "- Chrome deadline: as of March 15, 2027, Chrome intends to stop trusting CA keys using ECDSA P-256 (source: blog.google/security/keeping-https-connections-safe-in-chrome). Flag any CA in the chain with an ECDSA P-256 key. A P-256 leaf with P-384 CAs is not covered by that Chrome change. If the chain uses a private or internal CA, say so, because the post covers certificates trusted by default in Chrome.\n" +
       "- Government guidance: use the December 30, 2026 NIST transition timeline (csrc.nist.gov/projects/crypto-transitions/timelines) and the joint statement from ODNI, ONCD, NSA, CISA and NIST. That timeline supersedes NIST IR 8547.";
   }
@@ -131,7 +131,19 @@
     if (Array.isArray(r.findings)) r.findings.forEach(function (f) {
       if (!f || typeof f !== "object") return;
       var lvl = f.level === "bad" || f.level === "warn" || f.level === "info" ? f.level : "info";
-      card.appendChild(row(lvl, lvl === "bad" ? "High" : (lvl === "warn" ? "Deprecated" : "Note"), "Chain finding", str(f.text)));
+      var body = el("p", "", str(f.text));
+      if (Array.isArray(f.certs)) f.certs.forEach(function (n) {
+        if (typeof n !== "number" || n < 1 || n > r.chain.length || n !== Math.floor(n)) return;
+        var a = el("a", "link", "Certificate " + n);
+        a.href = "#cert-" + n;
+        a.addEventListener("click", function () {
+          var d = card.querySelector("details");
+          if (d) d.open = true;
+        });
+        body.appendChild(document.createTextNode(" "));
+        body.appendChild(a);
+      });
+      card.appendChild(el("div", "v", el("span", "pill " + lvl, lvl === "bad" ? "High" : (lvl === "warn" ? "Deprecated" : "Note")), el("h3", "", "Chain finding"), body));
     });
     if (r.caP256) card.appendChild(row("bad", "Action needed", "Affected by Chrome's March 15, 2027 change", "A CA in this chain uses an ECDSA P-256 key. Get a replacement certificate from a CA that does not, before the deadline."));
     else card.appendChild(row("ok", "Not affected", "Clear of Chrome's March 15, 2027 change", "No CA in this chain uses an ECDSA P-256 key." + (r.leafP256 ? " The site's own key is P-256. That is a separate government-guidance issue, and it is not covered by this Chrome change." : "")));
@@ -144,11 +156,14 @@
       el("div", "", el("dt", "", "Expires"), el("dd", "", str(leaf.notAfter) + " ", el("span", "sub", "(" + str(leaf.daysLeft) + "d)")))));
 
     var ul = el("ul", "chain");
-    r.chain.forEach(function (c) {
+    r.chain.forEach(function (c, i) {
       var flagged = c.p256 || c.keyAlg === "Ed25519" || c.keyAlg === "DSA" || (typeof c.keyAlg === "string" && c.keyAlg.indexOf("P-224") >= 0);
       var key = flagged ? el("span", "flag", str(c.keyAlg)) : str(c.keyAlg);
-      ul.appendChild(el("li", "", el("b", "", str(c.role)), " \u00b7 " + str(c.subject),
-        el("small", "", "Key ", key, " \u00b7 Sig " + str(c.sigAlg) + " \u00b7 Expires " + str(c.notAfter) + (c.sent ? "" : " \u00b7 from root store"))));
+      var title = str(c.label) || (str(c.role) + " \u00b7 " + str(c.subject));
+      var li = el("li", "", el("b", "", title),
+        el("small", "", "Key ", key, " \u00b7 Sig " + str(c.sigAlg) + " \u00b7 Expires " + str(c.notAfter) + (c.sent ? "" : " \u00b7 from root store")));
+      li.id = "cert-" + (i + 1);
+      ul.appendChild(li);
     });
     card.appendChild(el("details", "", el("summary", "", "Certificate chain (" + r.chain.length + ")"), ul));
     show(card);
