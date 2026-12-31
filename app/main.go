@@ -1,5 +1,6 @@
 // pqc-check: tells you whether a public website negotiates post-quantum key
-// exchange and whether its certificate chain relies on an ECDSA P-256 CA.
+// exchange, how its certificate chain stands against current government
+// guidance, and whether the chain relies on an ECDSA P-256 CA.
 // See SECURITY.md for the threat model and controls.
 package main
 

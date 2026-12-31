@@ -6,6 +6,7 @@ package main
 
 import (
 	"context"
+	"crypto/dsa"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/rsa"
@@ -65,6 +66,12 @@ type Result struct {
 	CAP256        bool       `json:"caP256"`
 	LeafP256      bool       `json:"leafP256"`
 	CertPQ        bool       `json:"certPQ"`
+	GroupAdvice   string     `json:"groupAdvice"`
+	GovLevel      string     `json:"govLevel"`
+	GovTitle      string     `json:"govTitle"`
+	GovDetail     string     `json:"govDetail"`
+	Findings      []Finding  `json:"findings,omitempty"`
+	CNSADetail    string     `json:"cnsaDetail"`
 	CheckedAt     string     `json:"checkedAt"`
 	ElapsedMillis int64      `json:"elapsedMs"`
 }
@@ -233,6 +240,7 @@ func check(ctx context.Context, host string, port int, ip netip.Addr) (*Result, 
 			r.CAP256 = true
 		}
 	}
+	assessGuidance(r)
 	r.ElapsedMillis = time.Since(start).Milliseconds()
 	return r, nil
 }
@@ -291,6 +299,8 @@ func keyAlg(c *x509.Certificate) (string, bool, bool) {
 		return "ECDSA " + n, n == "P-256", false
 	case ed25519.PublicKey:
 		return "Ed25519", false, false
+	case *dsa.PublicKey:
+		return "DSA", false, false
 	}
 	var spki struct {
 		Algorithm pkix.AlgorithmIdentifier

@@ -2,7 +2,7 @@
 
 Live at https://pqc-check.lab.liatr.io.
 
-Check a public website's TLS for post-quantum readiness. The server opens a live connection, offers hybrid ML-KEM key exchange (X25519MLKEM768), and reads the certificate chain. Verdicts keep quantum-safe key exchange separate from quantum-safe certificates, and flag CA keys affected by Chrome's March 15, 2027 ECDSA P-256 distrust.
+Check a public website's TLS for post-quantum readiness. The server opens a live connection, offers hybrid ML-KEM key exchange (X25519MLKEM768), and reads the certificate chain. Verdicts keep quantum-safe key exchange separate from the certificate chain. The chain is checked against the December 30, 2026 government guidance: DSA, and curves under 384 bits such as P-256 and Ed25519, with the December 31, 2027 cutoff, plus the later RSA and P-384 dates. Chrome's March 15, 2027 ECDSA P-256 CA rule is a separate verdict. A CNSA 2.0 note is shown and does not change that verdict.
 
 For hosts the server cannot reach, the Prompt for your agent tab offers a short prompt you can copy to your own coding agent.
 
@@ -36,6 +36,8 @@ images never include the tag.
 See [SECURITY.md](SECURITY.md) for the controls.
 
 Chrome date source: [Keeping HTTPS Connections Safe in Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/) (Dec 3, 2026).
+
+Government guidance: [NIST transition timeline](https://csrc.nist.gov/projects/crypto-transitions/timelines) (updated Dec 30, 2026; it supersedes NIST IR 8547) and the [US government joint statement](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/) (Dec 30, 2026).
 
 ## License
 

@@ -72,9 +72,10 @@
       "1. Negotiated TLS version and key exchange group. Test whether the server accepts X25519MLKEM768 when it is the only group offered, and whether it picks it when classical groups (X25519, P-256) are offered too.\n" +
       "2. For the leaf and each CA in the chain, including the root it chains to: public key algorithm and size (for example RSA-2048, ECDSA P-256, ML-DSA-65), signature algorithm, and expiry date.\n\n" +
       "Then give a verdict in three separate parts:\n" +
-      "- Key exchange: quantum-safe only if hybrid X25519MLKEM768 is negotiated. If not, say what to enable (TLS 1.3 plus X25519MLKEM768).\n" +
-      "- Certificate: quantum-safe only if it uses ML-DSA or SLH-DSA signatures. Classical RSA or ECDSA is expected today, since public CAs do not issue post-quantum certificates yet. Keep this separate from key exchange.\n" +
-      "- Chrome deadline: as of March 15, 2027, Chrome intends to stop trusting CA keys using ECDSA P-256 (source: blog.google/security/keeping-https-connections-safe-in-chrome). Flag any CA in the chain with an ECDSA P-256 key. If the chain uses a private or internal CA, say so, because the post covers certificates trusted by default in Chrome.";
+      "- Key exchange: quantum-safe only if hybrid X25519MLKEM768 is negotiated. Name the negotiated group. P-256 and P-224 are deprecated now and disallowed after December 31, 2027, except inside an approved ML-KEM hybrid. X25519 is classical and is not the interim fallback. P-384 and P-521 stay acceptable through December 31, 2028 as an interim fallback only. If the group is not hybrid ML-KEM, say what to enable (TLS 1.3 plus X25519MLKEM768).\n" +
+      "- Certificate: quantum-safe only if the leaf and the chain use ML-DSA or SLH-DSA. Assess every certificate in the chain, not only the leaf. Flag DSA, and say it should be mitigated immediately. Flag P-224, P-256 and Ed25519 anywhere in the chain. Those curves are deprecated now and disallowed after December 31, 2027 except for legacy use. Warn when such a certificate stays valid past December 31, 2027. RSA of 2048 bits or more, and P-384 or P-521, stay acceptable through December 31, 2028 and are deprecated after that. Keep this separate from key exchange.\n" +
+      "- Chrome deadline: as of March 15, 2027, Chrome intends to stop trusting CA keys using ECDSA P-256 (source: blog.google/security/keeping-https-connections-safe-in-chrome). Flag any CA in the chain with an ECDSA P-256 key. A P-256 leaf with P-384 CAs is not covered by that Chrome change. If the chain uses a private or internal CA, say so, because the post covers certificates trusted by default in Chrome.\n" +
+      "- Government guidance: use the December 30, 2026 NIST transition timeline (csrc.nist.gov/projects/crypto-transitions/timelines) and the joint statement from ODNI, ONCD, NSA, CISA and NIST. That timeline supersedes NIST IR 8547.";
   }
   function setPrompt() {
     var a = agentHost($("ih").value);
@@ -103,7 +104,8 @@
   var out = $("out");
   function show(node) { out.replaceChildren(node); }
   function verdicts(r) {
-    return { kx: r.groupIsPQ ? "ok" : (r.pqSupported ? "warn" : "bad"), chrome: r.caP256 ? "bad" : "ok" };
+    var gov = r.govLevel === "bad" || r.govLevel === "warn" || r.govLevel === "info" || r.govLevel === "ok" ? r.govLevel : "info";
+    return { kx: r.groupIsPQ ? "ok" : (r.pqSupported ? "warn" : "bad"), chrome: r.caP256 ? "bad" : "ok", gov: gov };
   }
   function row(cls, label, title, body) {
     return el("div", "v", el("span", "pill " + cls, label), el("h3", "", title), el("p", "", body));
@@ -121,13 +123,19 @@
     var card = el("div", "card",
       el("div", "host", el("b", "", hostLabel(r)), el("span", "", "Checked " + when(r.checkedAt))));
     var lk = str(leaf.keyAlg), ls = str(leaf.sigAlg);
-    if (v.kx === "ok") card.appendChild(row("ok", "PQ ready", "Key exchange is quantum-safe", "Negotiated hybrid " + str(r.group) + ". Traffic recorded today stays protected against future quantum decryption."));
-    else if (v.kx === "warn") card.appendChild(row("warn", "Partial", "Hybrid key exchange supported, not preferred", str(r.pqDetail) + " Clients that offer both may still land on classical."));
-    else card.appendChild(row("bad", "Not PQ", "Key exchange is classical only", "Negotiated " + str(r.group) + " over " + str(r.tlsVersion) + ". " + str(r.pqDetail) + " Recorded traffic could be decrypted later. Enable X25519MLKEM768 on TLS 1.3."));
+    if (v.kx === "ok") card.appendChild(row("ok", "PQ ready", "Key exchange is quantum-safe", str(r.groupAdvice) || ("Negotiated hybrid " + str(r.group) + ". Traffic recorded today stays protected against future quantum decryption.")));
+    else if (v.kx === "warn") card.appendChild(row("warn", "Partial", "Hybrid key exchange supported, not preferred", str(r.pqDetail) + " " + str(r.groupAdvice)));
+    else card.appendChild(row("bad", "Not PQ", "Key exchange is classical only", str(r.groupAdvice) || ("Negotiated " + str(r.group) + " over " + str(r.tlsVersion) + ". " + str(r.pqDetail))));
     if (r.certPQ) card.appendChild(row("ok", "PQ cert", "Certificate uses post-quantum signatures", "Leaf key " + lk + ", signed with " + ls + "."));
-    else card.appendChild(row("info", "Classical", "Certificate is still classical", "Leaf key " + lk + ", signed with " + ls + ". Expected today: public CAs do not issue post-quantum certificates yet. Certificates protect authentication, which is only at risk once a capable quantum computer exists. Chrome plans post-quantum authentication through Merkle Tree Certificates."));
+    else card.appendChild(row(v.gov === "ok" ? "info" : v.gov, v.gov === "bad" ? "Act now" : (v.gov === "warn" ? "Deprecated" : "Classical"), str(r.govTitle) || "Certificate chain is still classical", str(r.govDetail) || ("Leaf key " + lk + ", signed with " + ls + ". The chain is assessed as a whole.")));
+    if (Array.isArray(r.findings)) r.findings.forEach(function (f) {
+      if (!f || typeof f !== "object") return;
+      var lvl = f.level === "bad" || f.level === "warn" || f.level === "info" ? f.level : "info";
+      card.appendChild(row(lvl, lvl === "bad" ? "High" : (lvl === "warn" ? "Deprecated" : "Note"), "Chain finding", str(f.text)));
+    });
     if (r.caP256) card.appendChild(row("bad", "Action needed", "Affected by Chrome's March 15, 2027 change", "A CA in this chain uses an ECDSA P-256 key. Get a replacement certificate from a CA that does not, before the deadline."));
-    else card.appendChild(row("ok", "Not affected", "Clear of Chrome's March 15, 2027 change", "No CA in this chain uses an ECDSA P-256 key." + (r.leafP256 ? " The site's own key is P-256. That is not covered by the change, though Google encourages moving off it." : "")));
+    else card.appendChild(row("ok", "Not affected", "Clear of Chrome's March 15, 2027 change", "No CA in this chain uses an ECDSA P-256 key." + (r.leafP256 ? " The site's own key is P-256. That is a separate government-guidance issue, and it is not covered by this Chrome change." : "")));
+    if (r.cnsaDetail) card.appendChild(row("info", "CNSA 2.0", "Separate CNSA 2.0 view", str(r.cnsaDetail)));
     if (!r.trusted) card.appendChild(row("warn", "Untrusted", "Certificate did not validate", (str(r.trustError) || "Validation failed") + ". The chain shown is what the server sent."));
 
     card.appendChild(el("dl", "",
@@ -137,7 +145,8 @@
 
     var ul = el("ul", "chain");
     r.chain.forEach(function (c) {
-      var key = c.p256 && c.role !== "Leaf" ? el("span", "flag", str(c.keyAlg)) : str(c.keyAlg);
+      var flagged = c.p256 || c.keyAlg === "Ed25519" || c.keyAlg === "DSA" || (typeof c.keyAlg === "string" && c.keyAlg.indexOf("P-224") >= 0);
+      var key = flagged ? el("span", "flag", str(c.keyAlg)) : str(c.keyAlg);
       ul.appendChild(el("li", "", el("b", "", str(c.role)), " \u00b7 " + str(c.subject),
         el("small", "", "Key ", key, " \u00b7 Sig " + str(c.sigAlg) + " \u00b7 Expires " + str(c.notAfter) + (c.sent ? "" : " \u00b7 from root store"))));
     });
@@ -176,7 +185,7 @@
     $("hl").replaceChildren.apply($("hl"), list.map(function (r, i) {
       var v = verdicts(r);
       var li = el("li", "",
-        el("b", "", el("span", "dots", el("i", v.kx), el("i", v.chrome)), hostLabel(r)),
+        el("b", "", el("span", "dots", el("i", v.kx), el("i", v.gov), el("i", v.chrome)), hostLabel(r)),
         el("span", "", when(r.checkedAt, true)));
       li.dataset.i = String(i);
       return li;
