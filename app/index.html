@@ -5,7 +5,7 @@
 <meta name="lab:preview" content="on">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PQC Check: Is your site ready for post-quantum encryption?</title>
-<meta name="description" content="Post-quantum cryptography (PQC) protects traffic from future quantum attacks. Check any site&#39;s key exchange and certificate, and see how Chrome&#39;s 2027 change affects it.">
+<meta name="description" content="Check a site&#39;s TLS key exchange and certificate chain against post-quantum readiness, the December 30, 2026 government guidance, and Chrome&#39;s 2027 change.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pqc-check.lab.liatr.io/">
 <meta property="og:site_name" content="Liatrio">
@@ -34,8 +34,8 @@
   </a>
   <div class="eyebrow"><i></i>Post-quantum readiness</div>
   <h1>Is this site ready for post-quantum TLS?</h1>
-  <p class="pqc-intro">Post-quantum cryptography (PQC) is the new generation of encryption, built so future quantum computers can't break it. Browsers are already switching: Chrome stops trusting certificates from some older CA keys on March 15, 2027. Enter a site to see where it stands.</p>
-  <p class="lede">We open a live TLS connection, offer hybrid ML-KEM key exchange, and read the certificate chain.</p>
+  <p class="pqc-intro">Post-quantum cryptography (PQC) is the new generation of encryption, built so future quantum computers can't break it. On December 30, 2026, NIST and other US agencies said to move off DSA, P-256, Ed25519 and other smaller curves now. Those curves are disallowed after December 31, 2027. Chrome also stops trusting some P-256 CA keys on March 15, 2027. Enter a site to see where it stands.</p>
+  <p class="lede">We open a live TLS connection, offer hybrid ML-KEM key exchange, and read every certificate in the chain.</p>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="t-pub" aria-selected="true">Public site</button>
@@ -88,7 +88,8 @@
       <li><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener">FIPS 203: ML-KEM</a></li>
       <li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">FIPS 204: ML-DSA</a></li>
       <li><a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener">FIPS 205: SLH-DSA</a></li>
-      <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">NIST IR 8547: transition timeline</a></li>
+      <li><a href="https://csrc.nist.gov/projects/crypto-transitions/timelines" target="_blank" rel="noopener">NIST transition timeline, updated December 30, 2026</a></li>
+      <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/" target="_blank" rel="noopener">US government joint statement, December 30, 2026</a></li>
     </ul>
     <a class="talk" href="https://www.liatrio.ai/contact" target="_blank" rel="noopener">Talk to Liatrio</a>
     <div class="foot">
