@@ -10,7 +10,7 @@ For hosts the server cannot reach, the Prompt for your agent tab offers a short 
 
 ## Local development
 
-Needs Go 1.25 or newer (the image builds with Go 1.27.4).
+Needs Go 1.25 or newer (the image builds with Go 1.27.5).
 
 ```sh
 cd app
