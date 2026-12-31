@@ -37,6 +37,8 @@ var errHandshake = errors.New("Could not complete a TLS handshake with that host
 
 type CertInfo struct {
 	Role      string `json:"role"`
+	Label     string `json:"label"`
+	Name      string `json:"name"`
 	Subject   string `json:"subject"`
 	Issuer    string `json:"issuer"`
 	KeyAlg    string `json:"keyAlg"`
@@ -223,7 +225,7 @@ func check(ctx context.Context, host string, port int, ip netip.Addr) (*Result, 
 			sa += " (self-signed)" // a root's self-signature is not used for trust
 		}
 		r.Chain = append(r.Chain, CertInfo{
-			Role: role, Subject: clean(name(c.Subject)), Issuer: clean(name(c.Issuer)), KeyAlg: k, SigAlg: sa,
+			Role: role, Name: displayName(c.Subject), Subject: clean(name(c.Subject)), Issuer: clean(name(c.Issuer)), KeyAlg: k, SigAlg: sa,
 			NotBefore: c.NotBefore.UTC().Format("2006-01-02"), NotAfter: c.NotAfter.UTC().Format("2006-01-02"),
 			DaysLeft: int(c.NotAfter.Sub(now).Hours() / 24), P256: p256, PQ: kpq || spq, Sent: sent[string(c.Raw)],
 		})
@@ -331,6 +333,18 @@ func sigAlg(c *x509.Certificate) (string, bool) {
 		return clean("Unknown (" + raw.SigAlg.Algorithm.String() + ")"), false
 	}
 	return "Unknown", false
+}
+
+// displayName is the short certificate name used in findings and the chain
+// list: common name, then organization, then the full subject.
+func displayName(n pkix.Name) string {
+	switch {
+	case n.CommonName != "":
+		return clean(n.CommonName)
+	case len(n.Organization) > 0 && n.Organization[0] != "":
+		return clean(n.Organization[0])
+	}
+	return clean(n.String())
 }
 
 func name(n pkix.Name) string {

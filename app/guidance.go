@@ -11,11 +11,13 @@ import (
 	"strings"
 )
 
-// Finding is one government-guidance note. Text is built only from algorithm
-// names and dates this program produced, never from raw certificate strings.
+// Finding is one government-guidance note. Text names each certificate with
+// the same label as the chain list. Certificate names are cleaned before they
+// are included, and the page renders the text as text, never as HTML.
 type Finding struct {
 	Level string `json:"level"`
 	Text  string `json:"text"`
+	Certs []int  `json:"certs,omitempty"` // 1-based indexes into the chain
 }
 
 const (
@@ -25,6 +27,7 @@ const (
 
 func assessGuidance(r *Result) {
 	r.GroupAdvice = groupAdvice(r.Group, r.GroupIsPQ, r.TLSVersion)
+	labelChain(r.Chain)
 	level, title, detail, findings := assessChain(r.Chain)
 	r.GovLevel = level
 	r.GovTitle = title
@@ -55,22 +58,67 @@ func groupAdvice(group string, pq bool, tlsVersion string) string {
 	}
 }
 
+func labelChain(chain []CertInfo) {
+	for i := range chain {
+		chain[i].Label = certLabel(i, chain)
+	}
+}
+
+func certLabel(i int, chain []CertInfo) string {
+	name := clean(chain[i].Name)
+	if name == "" {
+		name = clean(chain[i].Subject)
+	}
+	if name == "" {
+		name = "unnamed"
+	}
+	return strconv.Itoa(i+1) + ". " + positionName(i, chain[i].Role) + ": " + name
+}
+
+func positionName(i int, role string) string {
+	if i == 0 {
+		return "Leaf"
+	}
+	if role == "Root CA" {
+		return "Root"
+	}
+	return "Intermediate " + strconv.Itoa(i)
+}
+
+type namedCert struct {
+	index int
+	label string
+	until string
+}
+
 func assessChain(chain []CertInfo) (string, string, string, []Finding) {
-	var findings []Finding
+	labelChain(chain)
 	worst := "ok"
 	raise := func(level string) {
 		if rank(level) > rank(worst) {
 			worst = level
 		}
 	}
-	for _, c := range chain {
-		sig := strings.TrimSuffix(c.SigAlg, " (self-signed)")
-		role := c.Role
-		if role == "" {
-			role = "Certificate"
+
+	var bad, info []Finding
+	groups := map[string][]namedCert{}
+	var groupOrder []string
+	addGroup := func(key string, c namedCert) {
+		if _, ok := groups[key]; !ok {
+			groupOrder = append(groupOrder, key)
 		}
+		groups[key] = append(groups[key], c)
+	}
+
+	for i, c := range chain {
+		sig := strings.TrimSuffix(c.SigAlg, " (self-signed)")
+		label := c.Label
+		if label == "" {
+			label = certLabel(i, chain)
+		}
+		ref := namedCert{index: i + 1, label: label, until: c.NotAfter}
 		if c.KeyAlg == "DSA" || strings.HasPrefix(sig, "DSA") {
-			findings = append(findings, Finding{"bad", role + " uses DSA. The December 30, 2026 joint statement says DSA should be mitigated immediately. NIST lists DSA signing as disallowed."})
+			bad = append(bad, Finding{"bad", label + " uses DSA. The December 30, 2026 joint statement says DSA should be mitigated immediately. NIST lists DSA signing as disallowed.", []int{i + 1}})
 			raise("bad")
 		}
 		curve := curveName(c.KeyAlg)
@@ -79,38 +127,47 @@ func assessChain(chain []CertInfo) (string, string, string, []Finding) {
 		}
 		switch curve {
 		case "P-224", "P-256", "Ed25519":
-			text := role + " uses " + curve + ". NIST deprecated curves under 384 bits, including P-224, P-256 and Ed25519, on December 30, 2026."
 			if c.NotAfter > cutoffSmallCurve {
-				text += " This certificate stays valid past December 31, 2027, when those curves are disallowed except for legacy use."
-				findings = append(findings, Finding{"bad", text})
+				bad = append(bad, Finding{"bad", label + " uses " + curve + " and stays valid until " + c.NotAfter + ", past December 31, 2027, when that curve is disallowed except for legacy use.", []int{i + 1}})
 				raise("bad")
 			} else {
-				text += " It expires on " + c.NotAfter + ", before December 31, 2027. Replace it at the next renewal."
-				findings = append(findings, Finding{"warn", text})
+				addGroup("warn:"+curve, ref)
 				raise("warn")
 			}
 		case "P-384", "P-521", "Ed448":
-			text := role + " uses " + curve + ". NIST keeps this acceptable through December 31, 2028 and deprecates it after that."
-			if c.NotAfter > cutoffClassical {
-				text += " This certificate stays valid past December 31, 2028."
-			}
-			findings = append(findings, Finding{"info", text})
+			addGroup("info:"+curve, ref)
 			raise("info")
+			if c.NotAfter > cutoffClassical {
+				info = append(info, Finding{"info", label + " stays valid until " + c.NotAfter + ", past December 31, 2028.", []int{i + 1}})
+			}
 		}
 		if bits, ok := rsaBits(c.KeyAlg); ok {
 			if bits < 2048 {
-				findings = append(findings, Finding{"bad", role + " uses RSA-" + strconv.Itoa(bits) + ". RSA under 2048 bits is disallowed."})
+				bad = append(bad, Finding{"bad", label + " uses RSA-" + strconv.Itoa(bits) + ". RSA under 2048 bits is disallowed.", []int{i + 1}})
 				raise("bad")
 			} else {
-				text := role + " uses RSA-" + strconv.Itoa(bits) + ". NIST keeps RSA of 2048 bits or more acceptable through December 31, 2028 and deprecates it after that."
-				if c.NotAfter > cutoffClassical {
-					text += " This certificate stays valid past December 31, 2028."
-				}
-				findings = append(findings, Finding{"info", text})
+				addGroup("info:RSA-"+strconv.Itoa(bits), ref)
 				raise("info")
+				if c.NotAfter > cutoffClassical {
+					info = append(info, Finding{"info", label + " stays valid until " + c.NotAfter + ", past December 31, 2028.", []int{i + 1}})
+				}
 			}
 		}
 	}
+
+	var groupedWarn, groupedInfo []Finding
+	for _, key := range groupOrder {
+		level, alg, _ := strings.Cut(key, ":")
+		f := groupedFinding(level, alg, groups[key])
+		if level == "warn" {
+			groupedWarn = append(groupedWarn, f)
+		} else {
+			groupedInfo = append(groupedInfo, f)
+		}
+	}
+	findings := append(append(append([]Finding{}, bad...), groupedWarn...), groupedInfo...)
+	findings = append(findings, info...)
+
 	switch worst {
 	case "bad":
 		return worst, "Government guidance: act now", "The chain uses an algorithm the December 30, 2026 guidance says to replace now, or a deprecated curve on a certificate that stays valid past December 31, 2027.", findings
@@ -121,6 +178,29 @@ func assessChain(chain []CertInfo) (string, string, string, []Finding) {
 	default:
 		return "ok", "Government guidance: no classical warning", "This chain does not use the classical algorithms named in the December 30, 2026 guidance.", findings
 	}
+}
+
+func groupedFinding(level, alg string, certs []namedCert) Finding {
+	labels := make([]string, 0, len(certs))
+	idx := make([]int, 0, len(certs))
+	for _, c := range certs {
+		labels = append(labels, c.label)
+		idx = append(idx, c.index)
+	}
+	who := strings.Join(labels, "; ")
+	var text string
+	switch {
+	case level == "warn":
+		text = alg + " on: " + who + ". NIST deprecated curves under 384 bits, including P-224, P-256 and Ed25519, on December 30, 2026. These certificates expire before December 31, 2027. Replace them at the next renewal."
+		if len(certs) == 1 {
+			text = alg + " on: " + who + ". NIST deprecated curves under 384 bits, including P-224, P-256 and Ed25519, on December 30, 2026. This certificate expires on " + certs[0].until + ", before December 31, 2027. Replace it at the next renewal."
+		}
+	case strings.HasPrefix(alg, "RSA-"):
+		text = alg + " on: " + who + ". NIST keeps RSA of 2048 bits or more acceptable through December 31, 2028 and deprecates it after that."
+	default:
+		text = alg + " on: " + who + ". NIST keeps this acceptable through December 31, 2028 and deprecates it after that."
+	}
+	return Finding{level, text, idx}
 }
 
 func rank(level string) int {
